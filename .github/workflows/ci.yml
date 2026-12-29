@@ -27,6 +27,6 @@ jobs:
       - run: docker build -t receptionist .
       - name: Start the webhook and check /health
         run: |
-          docker run -d -p 8000:8000 --name r receptionist
+          docker run -d -p 8000:8000 --name receptionist-test receptionist
           for i in $(seq 1 20); do curl -fs localhost:8000/health && exit 0; sleep 1; done
-          docker logs r; exit 1
+          docker logs receptionist-test; exit 1
