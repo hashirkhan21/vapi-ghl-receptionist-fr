@@ -20,7 +20,9 @@ webhook per token or extend `App` to read a token from each client file).
 One calendar "Interventions" with 60 minute slots, the artisan's working hours and a buffer
 for travel. Copy its id into `clients/<id>.json` > `ghl.calendar_id`. The agent only ever
 offers slots that `GET /calendars/{id}/free-slots` returns, so the calendar settings are the
-single place to change availability.
+single place to change availability. If the artisan lives in Google Calendar, connect it to this
+GoHighLevel calendar (Settings > Calendars > Connections) so their own events block slots and bookings
+appear on their phone.
 
 ## 3. Pipeline "Appels IA"
 
@@ -36,6 +38,11 @@ Stages, ids into `ghl.stages`:
 
 Tags written on the contact: `appel-ia`, `urgence`, `danger`, `devis-intervention`, `rdv-ia`,
 `transfere-artisan`, `hors-zone`, `a-rappeler`, `appel-manque`, `renseignement`.
+
+**After hours.** `after_hours_emergencies` in the client file decides what happens to an emergency
+outside `opening_hours`: `transfer` (the artisan is on call, the default) or `callback` (safety advice,
+details taken, priority callback at opening time, `after_hours_emergency` alert, tags `urgence` and
+`rappel-ouverture`, stage « À rappeler »).
 
 ## 4. Workflows in GoHighLevel
 
@@ -70,9 +77,9 @@ Then in Vapi: Phone Numbers > the number > Assistant = the artisan's assistant, 
 
 ## 6. Fallback alerts (n8n)
 
-Import `n8n/crm-failure-alert.json`, set the email credentials and addresses, activate it and
+Import `n8n/crm-failure-alert.json` (tested on self-hosted n8n 2.50.20), set the SMTP credential and addresses, activate it and
 put the production webhook URL in `N8N_ALERT_WEBHOOK_URL`. Events: `booking_failed`,
-`calendar_unavailable`, `post_booking_step_failed`, `call_log_failed`. Each event is also
+`calendar_unavailable`, `after_hours_emergency`, `post_booking_step_failed`, `call_log_failed`. Each event is also
 appended to `logs/crm-retry-queue.jsonl` so nothing is lost if n8n is down too.
 
 ## Acceptance: the 3 live test calls

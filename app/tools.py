@@ -92,6 +92,7 @@ class CallState:
     appointment: dict[str, Any] | None = None
     booking_failed: bool = False
     price_asked: bool = False
+    after_hours: bool = False
     name: str = ""
     offered: list[str] = field(default_factory=list)
 
@@ -126,6 +127,18 @@ class Receptionist:
         st = self.state(ctx.call_id)
         if t.category != "unclear" and (st.category != "danger"):
             st.category = t.category
+        c, now = ctx.client, self.now()
+        if t.category in ("danger", "emergency") and c.after_hours_emergencies == "callback" and not c.is_open(now):
+            st.after_hours = True
+            self.alert("after_hours_emergency", {"client": c.id, "call_id": ctx.call_id, "category": t.category,
+                                                 "phone": ctx.caller_phone, "issue": str(args.get("description", ""))})
+            opening = spoken_slot(c.next_opening(now))
+            safety = ("Donnez d'abord les consignes de sécurité : ne touchez à aucun interrupteur, coupez le gaz ou le "
+                      "disjoncteur si c'est sans risque, sortez et appelez le 112. " if t.category == "danger" else
+                      "Conseillez de couper l'arrivée d'eau ou le disjoncteur si c'est sans risque. ")
+            return (f"Catégorie : {t.category}, hors horaires. {safety}{c.business_name} n'a pas d'astreinte la nuit : "
+                    f"ne transférez pas. Prenez le nom, le code postal et l'adresse, et dites que l'artisan rappelle "
+                    f"en priorité {opening}. L'équipe est prévenue tout de suite.")
         return f"Catégorie : {t.category}. {t.next_step}"
 
     def _tool_check_service_area(self, args: dict[str, Any], ctx: CallContext) -> str:

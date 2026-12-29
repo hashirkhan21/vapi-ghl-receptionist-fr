@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass, field
-from datetime import datetime, time
+from datetime import datetime, time, timedelta
 from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -34,6 +34,7 @@ class Client:
     visit_minutes: int
     quote_visit: str
     ghl: dict[str, Any]
+    after_hours_emergencies: str = "transfer"  # "transfer" to the on-call artisan, or "callback" at opening time
     vapi_phone_numbers: list[str] = field(default_factory=list)
 
     @property
@@ -46,6 +47,15 @@ class Client:
     def is_open(self, now: datetime) -> bool:
         local = now.astimezone(self.tz)
         return local.weekday() in self.open_days and self.open_start <= local.time() < self.open_end
+
+    def next_opening(self, now: datetime) -> datetime:
+        local = now.astimezone(self.tz)
+        for days in range(0, 8):
+            day = (local + timedelta(days=days)).replace(hour=self.open_start.hour, minute=self.open_start.minute,
+                                                       second=0, microsecond=0)
+            if day.weekday() in self.open_days and day > local:
+                return day
+        return local
 
     @classmethod
     def from_dict(cls, d: dict[str, Any]) -> Client:
@@ -67,6 +77,7 @@ class Client:
             visit_minutes=int(d.get("visit_minutes", 60)),
             quote_visit=d.get("quote_visit", ""),
             ghl=d.get("ghl", {}),
+            after_hours_emergencies=d.get("after_hours_emergencies", "transfer"),
             vapi_phone_numbers=d.get("vapi_phone_numbers", []),
         )
 

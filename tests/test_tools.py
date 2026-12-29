@@ -77,3 +77,40 @@ def test_price_policy_gives_no_amount():
 
 def test_unknown_tool():
     assert "inconnu" in Harness().execute("nope", {})
+
+
+def _after_hours(h, when):
+    from dataclasses import replace
+    h.client = replace(h.client, after_hours_emergencies="callback")
+    h.ctx = replace(h.ctx, client=h.client)
+    h.receptionist.now = lambda: when
+    return h
+
+
+def test_after_hours_callback_policy_takes_details_instead_of_transfer():
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    sunday_night = datetime(2027, 1, 3, 23, 30, tzinfo=ZoneInfo("Europe/Paris"))
+    h = _after_hours(Harness(), sunday_night)
+    out = h.execute("triage_issue", {"description": "grosse fuite d'eau, ça coule partout"})
+    assert "hors horaires" in out and "ne transférez pas" in out and "lundi 4 janvier à 8 h" in out
+    assert h.alerts[0][0] == "after_hours_emergency" and h.receptionist.state("eval-call").after_hours
+
+
+def test_after_hours_danger_still_gives_safety_advice():
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    h = _after_hours(Harness(), datetime(2027, 1, 5, 21, 0, tzinfo=ZoneInfo("Europe/Paris")))
+    out = h.execute("triage_issue", {"description": "ça sent le gaz"})
+    assert "112" in out and "mercredi 6 janvier à 8 h" in out
+
+
+def test_transfer_policy_transfers_at_night_and_callback_policy_ignores_opening_hours_by_day():
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    night = datetime(2027, 1, 3, 23, 30, tzinfo=ZoneInfo("Europe/Paris"))
+    h = Harness()
+    h.receptionist.now = lambda: night
+    assert "transférez tout de suite" in h.execute("triage_issue", {"description": "plus de courant"})
+    h2 = _after_hours(Harness(), datetime(2027, 1, 4, 10, 0, tzinfo=ZoneInfo("Europe/Paris")))
+    assert "transférez tout de suite" in h2.execute("triage_issue", {"description": "plus de courant"})

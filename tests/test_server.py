@@ -125,3 +125,10 @@ def test_bad_json(env):
     api, _, _ = env
     r = api.post("/vapi/webhook", content=b"{nope", headers={"x-vapi-secret": "s3cret", "content-type": "application/json"})
     assert r.status_code == 400
+
+
+def test_after_hours_callback_outcome():
+    from app.crm_sync import outcome
+    from app.tools import CallState
+    rec = {"transferred": False, "duration_seconds": 60}
+    assert outcome(rec, CallState(category="emergency", after_hours=True)) == "after_hours_callback"

@@ -2,27 +2,81 @@
   "name": "Réceptionniste IA - alerte échec GoHighLevel",
   "nodes": [
     {
-      "parameters": {"httpMethod": "POST", "path": "receptionniste-crm-alerte", "responseMode": "onReceived", "options": {}},
-      "id": "a1", "name": "Webhook alerte", "type": "n8n-nodes-base.webhook", "typeVersion": 2, "position": [0, 0],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "receptionniste-crm-alerte",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "a1",
+      "name": "Webhook alerte",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
       "webhookId": "receptionniste-crm-alerte"
     },
     {
       "parameters": {
-        "jsCode": "const e = $input.first().json.body ?? $input.first().json;\nconst titres = {\n  booking_failed: 'Rendez-vous NON enregistré, client à rappeler',\n  calendar_unavailable: 'Agenda GoHighLevel injoignable pendant un appel',\n  post_booking_step_failed: 'Rendez-vous pris, mais SMS ou pipeline non mis à jour',\n  call_log_failed: 'Appel non enregistré dans GoHighLevel'\n};\nconst lignes = [\n  `Client artisan : ${e.client ?? '?'}`,\n  e.name ? `Appelant : ${e.name}` : null,\n  e.phone || e.caller ? `Téléphone : ${e.phone ?? e.caller}` : null,\n  e.postal_code ? `Code postal : ${e.postal_code}` : null,\n  e.address ? `Adresse : ${e.address}` : null,\n  e.issue ? `Besoin : ${e.issue}` : null,\n  e.slot ? `Créneau demandé : ${e.slot}` : null,\n  e.summary ? `Résumé : ${e.summary}` : null,\n  `Erreur : ${e.error ?? ''}`,\n  `Appel Vapi : ${e.call_id ?? ''}`\n].filter(Boolean);\nreturn [{ json: { sujet: `[Réceptionniste IA] ${titres[e.type] ?? e.type}`, texte: lignes.join('\\n'), ...e } }];"
+        "jsCode": "const e = $input.first().json.body ?? $input.first().json;\nconst titres = {\n  booking_failed: 'Rendez-vous NON enregistré, client à rappeler',\n  calendar_unavailable: 'Agenda GoHighLevel injoignable pendant un appel',\n  post_booking_step_failed: 'Rendez-vous pris, mais SMS ou pipeline non mis à jour',\n  call_log_failed: 'Appel non enregistré dans GoHighLevel',\n  after_hours_emergency: 'Urgence hors horaires, rappeler le client à l\\'ouverture'\n};\nconst lignes = [\n  `Client artisan : ${e.client ?? '?'}`,\n  e.name ? `Appelant : ${e.name}` : null,\n  e.phone || e.caller ? `Téléphone : ${e.phone ?? e.caller}` : null,\n  e.postal_code ? `Code postal : ${e.postal_code}` : null,\n  e.address ? `Adresse : ${e.address}` : null,\n  e.issue ? `Besoin : ${e.issue}` : null,\n  e.slot ? `Créneau demandé : ${e.slot}` : null,\n  e.summary ? `Résumé : ${e.summary}` : null,\n  `Erreur : ${e.error ?? ''}`,\n  `Appel Vapi : ${e.call_id ?? ''}`\n].filter(Boolean);\nreturn [{ json: { sujet: `[Réceptionniste IA] ${titres[e.type] ?? e.type}`, texte: lignes.join('\\n'), ...e } }];"
       },
-      "id": "a2", "name": "Mettre en forme", "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [240, 0]
+      "id": "a2",
+      "name": "Mettre en forme",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ]
     },
     {
       "parameters": {
-        "fromEmail": "alertes@votre-agence.fr", "toEmail": "equipe@votre-agence.fr",
-        "subject": "={{ $json.sujet }}", "emailFormat": "text", "text": "={{ $json.texte }}", "options": {}
+        "fromEmail": "alertes@votre-agence.fr",
+        "toEmail": "equipe@votre-agence.fr",
+        "subject": "={{ $json.sujet }}",
+        "emailFormat": "text",
+        "text": "={{ $json.texte }}",
+        "options": {
+          "appendAttribution": false
+        }
       },
-      "id": "a3", "name": "Email à l'agence", "type": "n8n-nodes-base.emailSend", "typeVersion": 2.1, "position": [480, 0]
+      "id": "a3",
+      "name": "Email à l'agence",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        480,
+        0
+      ]
     }
   ],
   "connections": {
-    "Webhook alerte": {"main": [[{"node": "Mettre en forme", "type": "main", "index": 0}]]},
-    "Mettre en forme": {"main": [[{"node": "Email à l'agence", "type": "main", "index": 0}]]}
+    "Webhook alerte": {
+      "main": [
+        [
+          {
+            "node": "Mettre en forme",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mettre en forme": {
+      "main": [
+        [
+          {
+            "node": "Email à l'agence",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
   },
-  "settings": {"executionOrder": "v1"}
+  "settings": {
+    "executionOrder": "v1"
+  }
 }

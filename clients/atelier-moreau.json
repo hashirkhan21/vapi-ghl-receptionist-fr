@@ -3,16 +3,45 @@
   "business_name": "Atelier Moreau",
   "spoken_name": "Atelier Moreau, électricité et plomberie",
   "assistant_name": "Léa",
-  "trades": ["électricité", "plomberie"],
+  "trades": [
+    "électricité",
+    "plomberie"
+  ],
   "timezone": "Europe/Paris",
   "emergency_number": "+33600000000",
-  "vapi_phone_numbers": ["+33400000000"],
+  "vapi_phone_numbers": [
+    "+33400000000"
+  ],
   "service_area": {
-    "postal_codes": ["69001", "69002", "69003", "69004", "69005", "69006", "69007", "69008", "69009", "69100", "69300", "69500"],
+    "postal_codes": [
+      "69001",
+      "69002",
+      "69003",
+      "69004",
+      "69005",
+      "69006",
+      "69007",
+      "69008",
+      "69009",
+      "69100",
+      "69300",
+      "69500"
+    ],
     "postal_prefixes": [],
     "label": "Lyon et Villeurbanne, Caluire, Bron"
   },
-  "opening_hours": {"days": [0, 1, 2, 3, 4], "start": "08:00", "end": "18:00"},
+  "opening_hours": {
+    "days": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "start": "08:00",
+    "end": "18:00"
+  },
+  "after_hours_emergencies": "transfer",
   "visit_minutes": 60,
   "quote_visit": "Le déplacement pour le devis est offert.",
   "ghl": {

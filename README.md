@@ -17,6 +17,7 @@ The business is fictional ("Atelier Moreau", Lyon) so everything runs without ac
 | A postal code outside the area | Says so politely, no booking, no transfer |
 | « Je veux parler à M. Moreau » | Transfer |
 | Hangs up after a few seconds | Text-back SMS so the lead isn't lost |
+| An emergency at night, for an artisan with no on-call service | Safety advice, takes the details, promises a priority callback at opening time and alerts the team (per artisan: `after_hours_emergencies` = `transfer` or `callback`) |
 
 After every call the summary, transcript, recording link, tags and pipeline stage go into
 GoHighLevel (once per call, even if Vapi resends the report).
@@ -66,11 +67,13 @@ to switch on but gives less control over triage, transfers and testing.
 
 ```bash
 pip install -r requirements-dev.txt
-pytest -q                                   # 73 tests
+pytest -q                                   # 77 tests
 python scripts/simulate_calls.py            # 5 calls through the real webhook → what lands in GoHighLevel
 python scripts/run_evals.py --backend replay  # score the 12 French test calls
 uvicorn app.server:app --reload             # webhook on :8000, in-memory CRM when GHL_TOKEN is empty
 ```
+
+Read the 12 test calls turn by turn, in French, in [`samples/transcripts.md`](samples/transcripts.md).
 
 [`samples/sample-run.md`](samples/sample-run.md) is the simulator's output: an emergency transfer, a
 booking with SMS, a price question, a caller who hangs up (text-back), and a GoHighLevel outage
@@ -94,6 +97,15 @@ The hand-written replay set has **two deliberate mistakes** so you can see the s
 (10/12, [`samples/scorecard-replay.md`](samples/scorecard-replay.md)): the agent quotes "90 to 120
 euros" when pushed, and transfers an out-of-area emergency.
 
+## Deploy
+
+```bash
+docker build -t receptionist . && docker run -p 8000:8000 --env-file .env receptionist
+```
+
+Any host with HTTPS works (Railway, Render, Fly.io, a small VPS). Point each Vapi assistant's server URL at
+`https://<host>/vapi/webhook` and set the same `VAPI_SERVER_SECRET` on both sides.
+
 ## Setup
 
 [`docs/ghl-setup.md`](docs/ghl-setup.md): Private Integration scopes, calendar, the "Appels IA"
@@ -104,7 +116,10 @@ alert, and the pass criteria for the 3 live test calls.
 
 - Tested here: the webhook with Vapi-shaped payloads, every tool, the end-of-call sync, retries and
   failure paths, the GoHighLevel client against a mocked HTTP transport, the assistant builder, the live
-  eval backend against a mocked OpenAI API. 73 tests, CI on Python 3.11 and 3.13.
+  eval backend against a mocked OpenAI API. 77 tests, CI on Python 3.11 and 3.13, plus a Docker build
+  that starts the webhook and checks `/health`.
+- The n8n alert workflow was imported into a self-hosted n8n 2.50.20 and sent real alert emails to a local
+  test mail server ([`samples/n8n-alert-run.md`](samples/n8n-alert-run.md)).
 - **Not yet run on a live phone line, a live Vapi assistant, a real GoHighLevel sub-account or a live
-  model.** The test calls are scripted text, the data is fictional, and the n8n workflow is hand-written
-  (not import-tested). Voice latency and French pronunciation need a real call to judge.
+  model.** The test calls are scripted text and the data is fictional. Voice latency and French
+  pronunciation need a real call to judge.

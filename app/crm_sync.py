@@ -25,6 +25,7 @@ SHORT_CALL_SECONDS = 20
 STAGE_BY_OUTCOME = {
     "emergency_transferred": "emergency",
     "transferred": "new",
+    "after_hours_callback": "to_confirm",
     "booked": "booked",
     "out_of_area": "out_of_area",
     "to_confirm": "to_confirm",
@@ -34,6 +35,7 @@ STAGE_BY_OUTCOME = {
 TAGS_BY_OUTCOME = {
     "emergency_transferred": ["urgence", "transfere-artisan"],
     "transferred": ["transfere-artisan"],
+    "after_hours_callback": ["urgence", "rappel-ouverture"],
     "booked": ["rdv-ia"],
     "out_of_area": ["hors-zone"],
     "to_confirm": ["a-rappeler"],
@@ -44,6 +46,7 @@ TAGS_BY_OUTCOME = {
 OUTCOME_LABEL = {
     "emergency_transferred": "urgence transférée",
     "transferred": "transféré à l'artisan",
+    "after_hours_callback": "urgence hors horaires, rappel à l'ouverture",
     "booked": "rendez-vous pris",
     "out_of_area": "hors zone",
     "to_confirm": "à rappeler pour confirmer",
@@ -82,6 +85,8 @@ def outcome(record: dict[str, Any], state: CallState) -> str:
         return "emergency_transferred" if state.category in ("danger", "emergency") else "transferred"
     if state.appointment:
         return "booked"
+    if state.after_hours:
+        return "after_hours_callback"
     if state.in_area is False:
         return "out_of_area"
     if state.booking_failed:
