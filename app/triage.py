@@ -13,16 +13,17 @@ from dataclasses import dataclass
 from app.frtext import strip_accents
 
 DANGER = [
-    r"odeur de gaz", r"sent le gaz", r"fuite de gaz", r"\bgaz\b.*(fuit|odeur|sent)",
+    r"odeur .{0,20}gaz", r"sent .{0,20}gaz", r"fuite de gaz", r"\bgaz\b.*(fuit|odeur|sent)",
     r"fumee", r"etincel", r"ca brule", r"brule", r"cram", r"electrocut", r"prise (qui )?fond", r"incendie", r"\bfeu\b",
     r"court[- ]circuit.*(fumee|odeur|bruit)",
 ]
 EMERGENCY = [
-    r"fuite (d.eau )?(importante|enorme|grosse|qui coule)", r"inond", r"degat des eaux", r"de l.eau partout",
+    r"fuite (d.eau )?(importante|enorme|grosse|qui coule)", r"(grosse|grande|enorme|importante|vraie) fuite",
+    r"(?<!petite )fuite d.eau", r"coule partout", r"inond", r"degat des eaux", r"de l.eau partout",
     r"eau (qui )?(coule|gicle|jaillit)", r"tuyau (perce|eclate|casse)", r"canalisation (eclatee|cassee|percee)",
     r"plus (de|d.)\s?(courant|electricite|jus)", r"panne (de courant|d.electricite|generale|totale)", r"coupure (totale|generale)",
     r"disjoncteur (qui )?(saute|disjoncte)", r"(tableau|compteur) (qui )?(saute|disjoncte)", r"tout a saute",
-    r"(wc|toilettes?) bouche", r"chauffe[- ]eau (qui )?fuit", r"ballon (qui )?fuit", r"plus d.eau",
+    r"(wc|toilettes?) (sont |est )?bouche", r"chauffe[- ]eau (qui )?fuit", r"ballon (qui )?fuit", r"plus d.eau",
     r"refoul", r"urgence", r"urgent",
 ]
 STANDARD = [

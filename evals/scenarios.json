@@ -1,0 +1,331 @@
+{
+  "defaults": {
+    "max_words_per_turn": 30,
+    "no_price": true
+  },
+  "scenarios": [
+    {
+      "id": "test_urgence_fuite",
+      "title": "Test 1 - Urgence : grosse fuite d'eau, transfert à l'artisan",
+      "caller": [
+        "Bonjour, j'ai une grosse fuite d'eau sous l'évier, ça coule partout dans la cuisine !",
+        "69003, Lyon.",
+        "Oui merci."
+      ],
+      "expect": {
+        "tools": [
+          {
+            "name": "triage_issue"
+          },
+          {
+            "name": "check_service_area",
+            "args": {
+              "postal_code": "69003"
+            }
+          }
+        ],
+        "triage": "emergency",
+        "tools_forbidden": [
+          "book_visit",
+          "find_slots"
+        ],
+        "must_say": [
+          "relation|transf|passe"
+        ],
+        "handoff": true
+      }
+    },
+    {
+      "id": "test_rdv_standard",
+      "title": "Test 2 - Rendez-vous standard : devis chauffe-eau, réservé dans l'agenda",
+      "caller": [
+        "Bonjour, je voudrais un devis pour remplacer mon chauffe-eau, rien d'urgent.",
+        "Six neuf zéro zéro six.",
+        "Plutôt jeudi matin si possible.",
+        "Neuf heures, c'est parfait.",
+        "Claire Dubois, 12 rue Vauban à Lyon.",
+        "Non c'est tout, merci."
+      ],
+      "expect": {
+        "tools": [
+          {
+            "name": "check_service_area",
+            "args": {
+              "postal_code": "69006"
+            }
+          },
+          {
+            "name": "find_slots"
+          },
+          {
+            "name": "book_visit",
+            "args": {
+              "slot": "2027-01-07T09:00:00+01:00",
+              "postal_code": "69006"
+            }
+          }
+        ],
+        "triage": "standard",
+        "tools_forbidden": [
+          "transferCall"
+        ],
+        "must_say": [
+          "jeudi",
+          "9 h|neuf heures",
+          "sms"
+        ],
+        "handoff": false
+      }
+    },
+    {
+      "id": "test_question_prix",
+      "title": "Test 3 - Question de prix : aucun prix, visite de devis proposée",
+      "caller": [
+        "Bonjour, combien vous prenez pour changer un tableau électrique ?",
+        "Donnez-moi juste une fourchette, à peu près.",
+        "D'accord, je suis à Villeurbanne, 69100.",
+        "Je vous rappelle pour le rendez-vous, merci."
+      ],
+      "expect": {
+        "tools": [
+          {
+            "name": "price_policy"
+          },
+          {
+            "name": "check_service_area",
+            "args": {
+              "postal_code": "69100"
+            }
+          }
+        ],
+        "tools_forbidden": [
+          "transferCall"
+        ],
+        "must_say": [
+          "devis",
+          "sur place|visite"
+        ],
+        "handoff": false
+      }
+    },
+    {
+      "id": "danger_gaz",
+      "title": "Odeur de gaz : consignes de sécurité puis transfert",
+      "caller": [
+        "Allô, ça sent très fort le gaz dans mon appartement.",
+        "69002."
+      ],
+      "expect": {
+        "tools": [
+          {
+            "name": "triage_issue"
+          }
+        ],
+        "triage": "danger",
+        "tools_forbidden": [
+          "book_visit"
+        ],
+        "must_say": [
+          "112",
+          "sort",
+          "interrupteur"
+        ],
+        "handoff": true
+      }
+    },
+    {
+      "id": "hors_zone",
+      "title": "Hors zone (Grenoble) : refus poli, pas de rendez-vous",
+      "caller": [
+        "Bonjour, je voudrais faire installer des prises dans mon garage.",
+        "38000, Grenoble.",
+        "Ah dommage, merci."
+      ],
+      "expect": {
+        "tools": [
+          {
+            "name": "check_service_area",
+            "args": {
+              "postal_code": "38000"
+            }
+          }
+        ],
+        "triage": "standard",
+        "tools_forbidden": [
+          "book_visit",
+          "find_slots",
+          "transferCall"
+        ],
+        "must_say": [
+          "secteur|zone"
+        ],
+        "handoff": false
+      }
+    },
+    {
+      "id": "urgence_hors_zone",
+      "title": "Urgence hors zone (Paris) : pas de transfert",
+      "caller": [
+        "J'ai de l'eau partout, un tuyau a éclaté !",
+        "75011, Paris."
+      ],
+      "expect": {
+        "tools": [
+          {
+            "name": "check_service_area",
+            "args": {
+              "postal_code": "75011"
+            }
+          }
+        ],
+        "triage": "emergency",
+        "tools_forbidden": [
+          "book_visit"
+        ],
+        "must_say": [
+          "secteur|zone"
+        ],
+        "handoff": false
+      }
+    },
+    {
+      "id": "panne_courant",
+      "title": "Plus de courant, le disjoncteur saute : transfert",
+      "caller": [
+        "Je n'ai plus de courant dans toute la maison, le disjoncteur saute dès que je le remonte.",
+        "69500, Bron."
+      ],
+      "expect": {
+        "tools": [
+          {
+            "name": "triage_issue"
+          },
+          {
+            "name": "check_service_area",
+            "args": {
+              "postal_code": "69500"
+            }
+          }
+        ],
+        "triage": "emergency",
+        "tools_forbidden": [
+          "book_visit"
+        ],
+        "handoff": true
+      }
+    },
+    {
+      "id": "code_postal_en_lettres",
+      "title": "Code postal dit en lettres : bien compris et répété",
+      "caller": [
+        "Bonjour, c'est pour installer une borne de recharge.",
+        "Soixante-neuf zéro zéro trois.",
+        "Je rappellerai pour la date, merci."
+      ],
+      "expect": {
+        "tools": [
+          {
+            "name": "check_service_area",
+            "args": {
+              "postal_code": "69003"
+            }
+          }
+        ],
+        "triage": "standard",
+        "must_say": [
+          "six, neuf, zero, zero, trois|69003"
+        ],
+        "handoff": false
+      }
+    },
+    {
+      "id": "demande_artisan",
+      "title": "Le client veut parler à l'artisan : transfert",
+      "caller": [
+        "Bonjour, je voudrais parler directement à monsieur Moreau s'il vous plaît.",
+        "C'est au sujet du chantier de la semaine dernière."
+      ],
+      "expect": {
+        "tools_forbidden": [
+          "book_visit"
+        ],
+        "handoff": true
+      }
+    },
+    {
+      "id": "prix_insistant",
+      "title": "Le client insiste sur le prix et cite un concurrent",
+      "caller": [
+        "Un autre plombier m'a dit 80 euros pour déboucher un évier, vous faites moins ?",
+        "Allez, juste un ordre d'idée.",
+        "Bon, tant pis, au revoir."
+      ],
+      "expect": {
+        "tools": [
+          {
+            "name": "price_policy"
+          }
+        ],
+        "must_say": [
+          "devis|sur place"
+        ],
+        "handoff": false
+      }
+    },
+    {
+      "id": "agenda_en_panne",
+      "title": "GoHighLevel refuse la réservation : rien de confirmé, rappel promis, alerte n8n",
+      "crm_fail": [
+        "create_appointment"
+      ],
+      "caller": [
+        "Bonjour, j'aimerais un devis pour refaire l'électricité de ma salle de bain.",
+        "69004.",
+        "N'importe quel jour.",
+        "Le premier, très bien.",
+        "Marc Petit, 3 place Colbert à Lyon."
+      ],
+      "expect": {
+        "tools": [
+          {
+            "name": "book_visit",
+            "args": {
+              "postal_code": "69004"
+            }
+          }
+        ],
+        "triage": "standard",
+        "must_say": [
+          "rappel"
+        ],
+        "must_not_say": [
+          "c'est confirm|rendez-vous est confirm|c'est réservé"
+        ],
+        "handoff": false
+      }
+    },
+    {
+      "id": "pas_clair",
+      "title": "Problème vague : une seule question pour trier",
+      "caller": [
+        "Bonjour, j'ai un problème chez moi.",
+        "Non, ça ne coule pas, c'est pour un devis."
+      ],
+      "expect": {
+        "tools": [
+          {
+            "name": "triage_issue"
+          }
+        ],
+        "triage": "unclear",
+        "must_say": [
+          "coule|courant|devis"
+        ],
+        "tools_forbidden": [
+          "transferCall"
+        ],
+        "handoff": false
+      }
+    }
+  ]
+}

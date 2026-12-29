@@ -1,0 +1,19 @@
+[project]
+name = "vapi-ghl-receptionist-fr"
+version = "0.1.0"
+description = "French AI phone receptionist for electricians and plumbers: Vapi + GoHighLevel"
+requires-python = ">=3.11"
+
+[tool.ruff]
+line-length = 140
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["B008", "B904", "E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app", "evals"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

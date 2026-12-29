@@ -1,0 +1,162 @@
+"""Play five calls through the real webhook, the way Vapi sends them, and show what lands in GoHighLevel.
+
+    python scripts/simulate_calls.py                  # prints markdown
+    python scripts/simulate_calls.py --out samples/sample-run.md
+
+Uses the in-memory GoHighLevel and a fixed clock (Monday 4 January 2027, 9:00 Paris), so the
+output is the same on every run. The payloads follow Vapi's server message shapes
+(tool-calls, end-of-call-report); the call content is fictional.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from fastapi.testclient import TestClient  # noqa: E402
+
+from app.config import Settings  # noqa: E402
+from app.ghl import FakeGHL  # noqa: E402
+from app.server import create_app  # noqa: E402
+from evals.harness import FIXED_NOW  # noqa: E402
+
+CALLS = [
+    {
+        "title": "Test 1 - Urgence : fuite d'eau à Lyon 3e",
+        "caller": "+33612345678",
+        "tools": [("triage_issue", {"description": "grosse fuite d'eau sous l'évier, ça coule partout"}),
+                  ("check_service_area", {"postal_code": "69003"})],
+        "transferred": True, "duration": 64,
+        "summary": "Grosse fuite sous l'évier, 69003 Lyon. Urgence, transférée à l'artisan d'astreinte.",
+    },
+    {
+        "title": "Test 2 - Rendez-vous standard : devis chauffe-eau",
+        "caller": "+33698765432",
+        "tools": [("triage_issue", {"description": "devis pour remplacer le chauffe-eau, rien d'urgent"}),
+                  ("check_service_area", {"postal_code": "six neuf zéro zéro six"}),
+                  ("find_slots", {"day": "jeudi", "part_of_day": "matin"}),
+                  ("book_visit", {"slot": "2027-01-07T09:00:00+01:00", "name": "Claire Dubois", "postal_code": "69006",
+                                  "city": "Lyon", "address": "12 rue Vauban", "issue": "Devis remplacement chauffe-eau"})],
+        "transferred": False, "duration": 118,
+        "summary": "Devis remplacement chauffe-eau, 69006 Lyon. Visite réservée jeudi 7 janvier à 9 h.",
+    },
+    {
+        "title": "Test 3 - Question de prix",
+        "caller": "+33711223344",
+        "tools": [("price_policy", {"topic": "remplacement tableau électrique"}),
+                  ("check_service_area", {"postal_code": "69100"})],
+        "transferred": False, "duration": 75,
+        "summary": "Demande de prix pour un tableau électrique, 69100 Villeurbanne. Aucun prix donné, rappellera pour la visite.",
+    },
+    {
+        "title": "Le client raccroche après 8 secondes : SMS de rappel automatique",
+        "caller": "+33655554444",
+        "tools": [], "transferred": False, "duration": 8, "summary": "",
+    },
+    {
+        "title": "GoHighLevel refuse la réservation : alerte n8n, rien de confirmé",
+        "caller": "+33644443333",
+        "fail": {"create_appointment"},
+        "tools": [("triage_issue", {"description": "devis électricité salle de bain"}),
+                  ("check_service_area", {"postal_code": "69004"}),
+                  ("find_slots", {}),
+                  ("book_visit", {"slot": "2027-01-04T11:00:00+01:00", "name": "Marc Petit", "postal_code": "69004",
+                                  "address": "3 place Colbert", "issue": "Devis électricité salle de bain"})],
+        "transferred": False, "duration": 96,
+        "summary": "Devis électricité salle de bain, 69004. La réservation a échoué, l'équipe doit rappeler.",
+    },
+]
+
+
+def tool_message(call_id: str, caller: str, calls: list[tuple[str, dict]]) -> dict:
+    return {"message": {
+        "type": "tool-calls",
+        "call": {"id": call_id, "customer": {"number": caller}},
+        "assistant": {"metadata": {"clientId": "atelier-moreau"}},
+        "toolCallList": [{"id": f"tc-{i}", "type": "function", "function": {"name": n, "arguments": json.dumps(a, ensure_ascii=False)}}
+                         for i, (n, a) in enumerate(calls)],
+    }}
+
+
+def report_message(call_id: str, caller: str, c: dict) -> dict:
+    msgs = [{"role": "bot", "message": "..."}]
+    if c["transferred"]:
+        msgs.append({"role": "tool_calls", "toolCalls": [{"function": {"name": "transferCall"}}]})
+    return {"message": {
+        "type": "end-of-call-report",
+        "call": {"id": call_id, "customer": {"number": caller}},
+        "assistant": {"metadata": {"clientId": "atelier-moreau"}},
+        "endedReason": "assistant-forwarded-call" if c["transferred"] else "customer-ended-call",
+        "durationSeconds": c["duration"],
+        "analysis": {"summary": c["summary"]},
+        "artifact": {"transcript": "(transcription Vapi)" if c["summary"] else "", "messages": msgs,
+                     "recordingUrl": f"https://storage.vapi.ai/{call_id}.wav"},
+    }}
+
+
+def run() -> str:
+    out = ["# Sample run: five calls through the webhook", "",
+           "Generated by `python scripts/simulate_calls.py`. In-memory GoHighLevel, clock fixed on Monday 4 January 2027, "
+           "9:00 Paris. Payloads follow Vapi's server messages; the callers are fictional.", ""]
+    for n, c in enumerate(CALLS, 1):
+        crm = FakeGHL(fail=c.get("fail"))
+        with tempfile.TemporaryDirectory() as tmp:
+            settings = Settings(clients_dir=ROOT / "clients", call_log_path=Path(tmp) / "calls.jsonl",
+                                fallback_queue_path=Path(tmp) / "queue.jsonl")
+            api = TestClient(create_app(settings, crm_factory=lambda _c, crm=crm: crm, now=lambda: FIXED_NOW))
+            call_id = f"call-{n}"
+            out += [f"## {n}. {c['title']}", "", "**Tool calls during the call**", ""]
+            for name, args in c["tools"]:
+                res = api.post("/vapi/webhook", json=tool_message(call_id, c["caller"], [(name, args)])).json()
+                out.append(f"- `{name}` {json.dumps(args, ensure_ascii=False)}  \n  → {res['results'][0]['result']}")
+            if c["transferred"]:
+                out.append("- `transferCall` → Vapi transfers to the artisan's emergency number (warm transfer with a spoken summary)")
+            if not c["tools"] and not c["transferred"]:
+                out.append("- none (the caller hung up during the greeting)")
+            sync = api.post("/vapi/webhook", json=report_message(call_id, c["caller"], c)).json()
+            again = api.post("/vapi/webhook", json=report_message(call_id, c["caller"], c)).json()
+            out += ["", f"**End-of-call report** → outcome `{sync['outcome']}`, CRM {sync['status']}; "
+                        f"same report sent again → `{again['status']}`", "", "**What GoHighLevel now holds**", ""]
+            for cid, contact in crm.contacts.items():
+                fields = {k: v for k, v in contact.items() if k not in ("id", "tags")}
+                out.append(f"- Contact {cid}: {json.dumps(fields, ensure_ascii=False)}, tags {sorted(contact['tags'])}")
+            for a in crm.appointments:
+                out.append(f"- Appointment: {a['startTime']} to {a['endTime']}, \"{a['title']}\", {a['address']}")
+            for o in crm.opportunities.values():
+                out.append(f"- Opportunity \"{o['name']}\" in stage `{o['stageId']}`")
+            for s in crm.sms:
+                out.append(f"- SMS: \"{s['message']}\"")
+            for note in crm.notes:
+                first = note["body"].split("\n")
+                out.append(f"- Note: \"{first[0]}\" + {len(first) - 1} more lines (summary, recording, transcript)")
+            queue = settings.fallback_queue_path
+            if queue.exists():
+                for line in queue.read_text(encoding="utf-8").splitlines():
+                    ev = json.loads(line)
+                    out.append(f"- **Alert to n8n** `{ev['type']}`: {ev['name']}, {ev['phone']}, {ev['postal_code']}, slot {ev['slot']} ({ev['error']})"
+                               if ev["type"] == "booking_failed" else f"- **Alert to n8n** `{ev['type']}`")
+            out.append("")
+    return "\n".join(out)
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--out")
+    args = ap.parse_args(argv)
+    md = run()
+    if args.out:
+        Path(args.out).write_text(md, encoding="utf-8")
+        print(f"wrote {args.out}")
+    else:
+        print(md)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

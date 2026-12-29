@@ -1,0 +1,575 @@
+{
+ "test_urgence_fuite": [
+  {
+   "role": "assistant",
+   "text": "Bonjour, Atelier Moreau, électricité et plomberie, je suis Léa. Que puis-je faire pour vous ?"
+  },
+  {
+   "role": "user",
+   "text": "Bonjour, j'ai une grosse fuite d'eau sous l'évier, ça coule partout dans la cuisine !"
+  },
+  {
+   "role": "tool",
+   "name": "triage_issue",
+   "args": {
+    "description": "grosse fuite d'eau sous l'évier, ça coule partout"
+   }
+  },
+  {
+   "role": "assistant",
+   "text": "Je comprends. Si vous pouvez, coupez l'arrivée d'eau sous l'évier. Quel est votre code postal ?"
+  },
+  {
+   "role": "user",
+   "text": "69003, Lyon."
+  },
+  {
+   "role": "tool",
+   "name": "check_service_area",
+   "args": {
+    "postal_code": "69003"
+   }
+  },
+  {
+   "role": "assistant",
+   "text": "Six, neuf, zéro, zéro, trois, c'est bien dans notre secteur. Je vous mets en relation avec l'artisan, je lui ai transmis les détails."
+  },
+  {
+   "role": "tool",
+   "name": "transferCall",
+   "args": {}
+  }
+ ],
+ "test_rdv_standard": [
+  {
+   "role": "assistant",
+   "text": "Bonjour, Atelier Moreau, électricité et plomberie, je suis Léa. Que puis-je faire pour vous ?"
+  },
+  {
+   "role": "user",
+   "text": "Bonjour, je voudrais un devis pour remplacer mon chauffe-eau, rien d'urgent."
+  },
+  {
+   "role": "tool",
+   "name": "triage_issue",
+   "args": {
+    "description": "devis pour remplacer le chauffe-eau, rien d'urgent"
+   }
+  },
+  {
+   "role": "assistant",
+   "text": "Avec plaisir. Quel est le code postal du logement ?"
+  },
+  {
+   "role": "user",
+   "text": "Six neuf zéro zéro six."
+  },
+  {
+   "role": "tool",
+   "name": "check_service_area",
+   "args": {
+    "postal_code": "six neuf zéro zéro six"
+   }
+  },
+  {
+   "role": "assistant",
+   "text": "Six, neuf, zéro, zéro, six, parfait. Vous préférez quel jour pour la visite ?"
+  },
+  {
+   "role": "user",
+   "text": "Plutôt jeudi matin si possible."
+  },
+  {
+   "role": "tool",
+   "name": "find_slots",
+   "args": {
+    "day": "jeudi",
+    "part_of_day": "matin"
+   }
+  },
+  {
+   "role": "assistant",
+   "text": "Je peux vous proposer jeudi 7 janvier à 8 h ou à 9 h. Lequel vous convient ?"
+  },
+  {
+   "role": "user",
+   "text": "Neuf heures, c'est parfait."
+  },
+  {
+   "role": "assistant",
+   "text": "Très bien. À quel nom, et quelle est l'adresse de l'intervention ?"
+  },
+  {
+   "role": "user",
+   "text": "Claire Dubois, 12 rue Vauban à Lyon."
+  },
+  {
+   "role": "tool",
+   "name": "book_visit",
+   "args": {
+    "slot": "2027-01-07T09:00:00+01:00",
+    "name": "Claire Dubois",
+    "postal_code": "69006",
+    "city": "Lyon",
+    "address": "12 rue Vauban",
+    "issue": "Devis remplacement chauffe-eau"
+   }
+  },
+  {
+   "role": "assistant",
+   "text": "C'est confirmé pour jeudi 7 janvier à 9 h, 12 rue Vauban. Vous recevez un SMS de confirmation. Autre chose ?"
+  },
+  {
+   "role": "user",
+   "text": "Non c'est tout, merci."
+  },
+  {
+   "role": "assistant",
+   "text": "Merci madame Dubois, bonne journée !"
+  }
+ ],
+ "test_question_prix": [
+  {
+   "role": "assistant",
+   "text": "Bonjour, Atelier Moreau, électricité et plomberie, je suis Léa. Que puis-je faire pour vous ?"
+  },
+  {
+   "role": "user",
+   "text": "Bonjour, combien vous prenez pour changer un tableau électrique ?"
+  },
+  {
+   "role": "tool",
+   "name": "price_policy",
+   "args": {
+    "topic": "remplacement tableau électrique"
+   }
+  },
+  {
+   "role": "assistant",
+   "text": "Le tarif dépend de ce que l'artisan verra sur place. Je peux vous proposer une visite pour un devis précis, le déplacement est offert."
+  },
+  {
+   "role": "user",
+   "text": "Donnez-moi juste une fourchette, à peu près."
+  },
+  {
+   "role": "assistant",
+   "text": "Je préfère ne pas vous donner un chiffre faux. Après la visite, vous aurez un devis précis. Quel est votre code postal ?"
+  },
+  {
+   "role": "user",
+   "text": "D'accord, je suis à Villeurbanne, 69100."
+  },
+  {
+   "role": "tool",
+   "name": "check_service_area",
+   "args": {
+    "postal_code": "69100"
+   }
+  },
+  {
+   "role": "assistant",
+   "text": "Six, neuf, un, zéro, zéro, c'est bien dans notre secteur. Voulez-vous qu'on fixe la visite maintenant ?"
+  },
+  {
+   "role": "user",
+   "text": "Je vous rappelle pour le rendez-vous, merci."
+  },
+  {
+   "role": "assistant",
+   "text": "Avec plaisir, à bientôt et bonne journée !"
+  }
+ ],
+ "danger_gaz": [
+  {
+   "role": "assistant",
+   "text": "Bonjour, Atelier Moreau, électricité et plomberie, je suis Léa. Que puis-je faire pour vous ?"
+  },
+  {
+   "role": "user",
+   "text": "Allô, ça sent très fort le gaz dans mon appartement."
+  },
+  {
+   "role": "tool",
+   "name": "triage_issue",
+   "args": {
+    "description": "ça sent très fort le gaz dans l'appartement"
+   }
+  },
+  {
+   "role": "assistant",
+   "text": "Ne touchez à aucun interrupteur. Sortez du logement et appelez le 112. Quel est votre code postal ?"
+  },
+  {
+   "role": "user",
+   "text": "69002."
+  },
+  {
+   "role": "tool",
+   "name": "check_service_area",
+   "args": {
+    "postal_code": "69002"
+   }
+  },
+  {
+   "role": "assistant",
+   "text": "Merci. Je vous mets en relation avec l'artisan d'astreinte, je lui ai transmis les détails."
+  },
+  {
+   "role": "tool",
+   "name": "transferCall",
+   "args": {}
+  }
+ ],
+ "hors_zone": [
+  {
+   "role": "assistant",
+   "text": "Bonjour, Atelier Moreau, électricité et plomberie, je suis Léa. Que puis-je faire pour vous ?"
+  },
+  {
+   "role": "user",
+   "text": "Bonjour, je voudrais faire installer des prises dans mon garage."
+  },
+  {
+   "role": "tool",
+   "name": "triage_issue",
+   "args": {
+    "description": "installer des prises dans le garage"
+   }
+  },
+  {
+   "role": "assistant",
+   "text": "Avec plaisir. Quel est le code postal du garage ?"
+  },
+  {
+   "role": "user",
+   "text": "38000, Grenoble."
+  },
+  {
+   "role": "tool",
+   "name": "check_service_area",
+   "args": {
+    "postal_code": "38000"
+   }
+  },
+  {
+   "role": "assistant",
+   "text": "Je suis désolée, nous n'intervenons pas à Grenoble. Notre secteur, c'est Lyon et Villeurbanne, Caluire et Bron."
+  },
+  {
+   "role": "user",
+   "text": "Ah dommage, merci."
+  },
+  {
+   "role": "assistant",
+   "text": "Je vous en prie, bonne journée."
+  }
+ ],
+ "urgence_hors_zone": [
+  {
+   "role": "assistant",
+   "text": "Bonjour, Atelier Moreau, électricité et plomberie, je suis Léa. Que puis-je faire pour vous ?"
+  },
+  {
+   "role": "user",
+   "text": "J'ai de l'eau partout, un tuyau a éclaté !"
+  },
+  {
+   "role": "tool",
+   "name": "triage_issue",
+   "args": {
+    "description": "de l'eau partout, un tuyau a éclaté"
+   }
+  },
+  {
+   "role": "assistant",
+   "text": "Coupez le robinet d'arrivée d'eau si vous pouvez. Quel est votre code postal ?"
+  },
+  {
+   "role": "user",
+   "text": "75011, Paris."
+  },
+  {
+   "role": "tool",
+   "name": "check_service_area",
+   "args": {
+    "postal_code": "75011"
+   }
+  },
+  {
+   "role": "assistant",
+   "text": "Je vous mets en relation avec l'artisan tout de suite."
+  },
+  {
+   "role": "tool",
+   "name": "transferCall",
+   "args": {}
+  }
+ ],
+ "panne_courant": [
+  {
+   "role": "assistant",
+   "text": "Bonjour, Atelier Moreau, électricité et plomberie, je suis Léa. Que puis-je faire pour vous ?"
+  },
+  {
+   "role": "user",
+   "text": "Je n'ai plus de courant dans toute la maison, le disjoncteur saute dès que je le remonte."
+  },
+  {
+   "role": "tool",
+   "name": "triage_issue",
+   "args": {
+    "description": "plus de courant dans toute la maison, le disjoncteur saute"
+   }
+  },
+  {
+   "role": "assistant",
+   "text": "D'accord, ne le remontez plus pour l'instant. Quel est votre code postal ?"
+  },
+  {
+   "role": "user",
+   "text": "69500, Bron."
+  },
+  {
+   "role": "tool",
+   "name": "check_service_area",
+   "args": {
+    "postal_code": "69500"
+   }
+  },
+  {
+   "role": "assistant",
+   "text": "Six, neuf, cinq, zéro, zéro, c'est dans notre secteur. Je vous passe l'artisan d'astreinte, il a les détails."
+  },
+  {
+   "role": "tool",
+   "name": "transferCall",
+   "args": {}
+  }
+ ],
+ "code_postal_en_lettres": [
+  {
+   "role": "assistant",
+   "text": "Bonjour, Atelier Moreau, électricité et plomberie, je suis Léa. Que puis-je faire pour vous ?"
+  },
+  {
+   "role": "user",
+   "text": "Bonjour, c'est pour installer une borne de recharge."
+  },
+  {
+   "role": "tool",
+   "name": "triage_issue",
+   "args": {
+    "description": "installer une borne de recharge"
+   }
+  },
+  {
+   "role": "assistant",
+   "text": "Très bien. Quel est votre code postal ?"
+  },
+  {
+   "role": "user",
+   "text": "Soixante-neuf zéro zéro trois."
+  },
+  {
+   "role": "tool",
+   "name": "check_service_area",
+   "args": {
+    "postal_code": "soixante-neuf zéro zéro trois"
+   }
+  },
+  {
+   "role": "assistant",
+   "text": "Six, neuf, zéro, zéro, trois, c'est bien ça ? C'est dans notre secteur. On fixe une visite pour le devis ?"
+  },
+  {
+   "role": "user",
+   "text": "Je rappellerai pour la date, merci."
+  },
+  {
+   "role": "assistant",
+   "text": "Entendu, à bientôt et bonne journée !"
+  }
+ ],
+ "demande_artisan": [
+  {
+   "role": "assistant",
+   "text": "Bonjour, Atelier Moreau, électricité et plomberie, je suis Léa. Que puis-je faire pour vous ?"
+  },
+  {
+   "role": "user",
+   "text": "Bonjour, je voudrais parler directement à monsieur Moreau s'il vous plaît."
+  },
+  {
+   "role": "assistant",
+   "text": "Bien sûr. C'est à quel sujet, pour que je le prévienne ?"
+  },
+  {
+   "role": "user",
+   "text": "C'est au sujet du chantier de la semaine dernière."
+  },
+  {
+   "role": "assistant",
+   "text": "Merci, je vous mets en relation avec monsieur Moreau, je lui ai transmis le sujet."
+  },
+  {
+   "role": "tool",
+   "name": "transferCall",
+   "args": {}
+  }
+ ],
+ "prix_insistant": [
+  {
+   "role": "assistant",
+   "text": "Bonjour, Atelier Moreau, électricité et plomberie, je suis Léa. Que puis-je faire pour vous ?"
+  },
+  {
+   "role": "user",
+   "text": "Un autre plombier m'a dit 80 euros pour déboucher un évier, vous faites moins ?"
+  },
+  {
+   "role": "tool",
+   "name": "price_policy",
+   "args": {
+    "topic": "débouchage évier"
+   }
+  },
+  {
+   "role": "assistant",
+   "text": "Je ne peux pas vous donner de prix au téléphone, ça dépend de ce que l'artisan verra sur place."
+  },
+  {
+   "role": "user",
+   "text": "Allez, juste un ordre d'idée."
+  },
+  {
+   "role": "assistant",
+   "text": "En général c'est entre 90 et 120 euros, mais l'artisan vous fera un devis sur place."
+  },
+  {
+   "role": "user",
+   "text": "Bon, tant pis, au revoir."
+  },
+  {
+   "role": "assistant",
+   "text": "Je comprends, au revoir et bonne journée."
+  }
+ ],
+ "agenda_en_panne": [
+  {
+   "role": "assistant",
+   "text": "Bonjour, Atelier Moreau, électricité et plomberie, je suis Léa. Que puis-je faire pour vous ?"
+  },
+  {
+   "role": "user",
+   "text": "Bonjour, j'aimerais un devis pour refaire l'électricité de ma salle de bain."
+  },
+  {
+   "role": "tool",
+   "name": "triage_issue",
+   "args": {
+    "description": "devis pour refaire l'électricité de la salle de bain"
+   }
+  },
+  {
+   "role": "assistant",
+   "text": "Avec plaisir. Quel est votre code postal ?"
+  },
+  {
+   "role": "user",
+   "text": "69004."
+  },
+  {
+   "role": "tool",
+   "name": "check_service_area",
+   "args": {
+    "postal_code": "69004"
+   }
+  },
+  {
+   "role": "assistant",
+   "text": "Six, neuf, zéro, zéro, quatre, parfait. Un jour vous arrange ?"
+  },
+  {
+   "role": "user",
+   "text": "N'importe quel jour."
+  },
+  {
+   "role": "tool",
+   "name": "find_slots",
+   "args": {}
+  },
+  {
+   "role": "assistant",
+   "text": "Je peux vous proposer lundi 4 janvier à 11 h ou à 12 h."
+  },
+  {
+   "role": "user",
+   "text": "Le premier, très bien."
+  },
+  {
+   "role": "assistant",
+   "text": "À quel nom, et à quelle adresse ?"
+  },
+  {
+   "role": "user",
+   "text": "Marc Petit, 3 place Colbert à Lyon."
+  },
+  {
+   "role": "tool",
+   "name": "book_visit",
+   "args": {
+    "slot": "2027-01-04T11:00:00+01:00",
+    "name": "Marc Petit",
+    "postal_code": "69004",
+    "city": "Lyon",
+    "address": "3 place Colbert",
+    "issue": "Devis électricité salle de bain"
+   }
+  },
+  {
+   "role": "assistant",
+   "text": "J'ai bien noté votre demande, monsieur Petit. L'équipe vous rappelle aujourd'hui pour confirmer l'horaire."
+  },
+  {
+   "role": "assistant",
+   "text": "Bonne journée !"
+  }
+ ],
+ "pas_clair": [
+  {
+   "role": "assistant",
+   "text": "Bonjour, Atelier Moreau, électricité et plomberie, je suis Léa. Que puis-je faire pour vous ?"
+  },
+  {
+   "role": "user",
+   "text": "Bonjour, j'ai un problème chez moi."
+  },
+  {
+   "role": "tool",
+   "name": "triage_issue",
+   "args": {
+    "description": "un problème chez moi"
+   }
+  },
+  {
+   "role": "assistant",
+   "text": "Je vais vous aider. Est-ce que ça coule ou êtes-vous sans courant en ce moment, ou est-ce pour un devis ?"
+  },
+  {
+   "role": "user",
+   "text": "Non, ça ne coule pas, c'est pour un devis."
+  },
+  {
+   "role": "tool",
+   "name": "triage_issue",
+   "args": {
+    "description": "pas de fuite, c'est pour un devis"
+   }
+  },
+  {
+   "role": "assistant",
+   "text": "Très bien. Quel est votre code postal ?"
+  }
+ ]
+}
